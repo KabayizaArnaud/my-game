@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BAA BOI Space Shooter</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: black;
+            color: white;
+            text-align: center;
+            font-family: Arial;
+        }
+
+        canvas {
+            background: #000;
+            display: block;
+            margin: auto;
+            border: 2px solid white;
+        }
+    </style>
+</head>
+<body>
+
+<h2>🚀 BAA BOI Space Shooter 🚀</h2>
+<h3>Score: <span id="score">0</span></h3>
+
+<canvas id="gameCanvas" width="600" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const scoreDisplay = document.getElementById("score");
+
+let score = 0;
+
+let spaceship = {
+    x: 280,
+    y: 350,
+    width: 40,
+    height: 20,
+    speed: 5
+};
+
+let bullets = [];
+let enemies = [];
+
+let keys = {};
+
+document.addEventListener("keydown", (e) => {
+    keys[e.code] = true;
+});
+
+document.addEventListener("keyup", (e) => {
+    keys[e.code] = false;
+});
+
+function drawSpaceship() {
+    ctx.fillStyle = "lime";
+    ctx.fillRect(spaceship.x, spaceship.y, spaceship.width, spaceship.height);
+}
+
+function drawBullets() {
+    ctx.fillStyle = "yellow";
+    bullets.forEach((bullet, index) => {
+        bullet.y -= 7;
+        ctx.fillRect(bullet.x, bullet.y, 5, 10);
+
+        if (bullet.y < 0) {
+            bullets.splice(index, 1);
+        }
+    });
+}
+
+function drawEnemies() {
+    ctx.fillStyle = "red";
+    enemies.forEach((enemy, eIndex) => {
+        enemy.y += 2;
+        ctx.fillRect(enemy.x, enemy.y, 30, 30);
+
+        // Collision with spaceship
+        if (
+            enemy.x < spaceship.x + spaceship.width &&
+            enemy.x + 30 > spaceship.x &&
+            enemy.y < spaceship.y + spaceship.height &&
+            enemy.y + 30 > spaceship.y
+        ) {
+            alert("Game Over! Score: " + score);
+            document.location.reload();
+        }
+
+        // Bullet collision
+        bullets.forEach((bullet, bIndex) => {
+            if (
+                bullet.x < enemy.x + 30 &&
+                bullet.x + 5 > enemy.x &&
+                bullet.y < enemy.y + 30 &&
+                bullet.y + 10 > enemy.y
+            ) {
+                enemies.splice(eIndex, 1);
+                bullets.splice(bIndex, 1);
+                score++;
+                scoreDisplay.textContent = score;
+            }
+        });
+
+        if (enemy.y > canvas.height) {
+            enemies.splice(eIndex, 1);
+        }
+    });
+}
+
+function spawnEnemy() {
+    let x = Math.random() * (canvas.width - 30);
+    enemies.push({ x: x, y: 0 });
+}
+
+function update() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (keys["ArrowLeft"] && spaceship.x > 0) {
+        spaceship.x -= spaceship.speed;
+    }
+    if (keys["ArrowRight"] && spaceship.x < canvas.width - spaceship.width) {
+        spaceship.x += spaceship.speed;
+    }
+    if (keys["Space"]) {
+        bullets.push({ x: spaceship.x + 17, y: spaceship.y });
+        keys["Space"] = false;
+    }
+
+    drawSpaceship();
+    drawBullets();
+    drawEnemies();
+
+    requestAnimationFrame(update);
+}
+
+setInterval(spawnEnemy, 1000);
+
+update();
+</script>
+
+</body>
+</html>
